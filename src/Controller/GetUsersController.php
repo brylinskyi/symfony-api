@@ -9,10 +9,36 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use App\DTO\UserResponseDTO;
+use OpenApi\Attributes as OA;
 
-#[Route('/api/users', methods: ['GET'])]
 final class GetUsersController
 {
+    #[OA\Get(
+        path: "/api/users",
+        summary: "List users with sorting",
+        tags: ['Users'],
+        parameters: [
+            new OA\Parameter(
+                name: "sort",
+                in: "query",
+                schema: new OA\Schema(type: "string"),
+                example: "createdAt"
+            ),
+            new OA\Parameter(
+                name: "direction",
+                in: "query",
+                schema: new OA\Schema(type: "string"),
+                example: "DESC"
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Users list"
+            )
+        ]
+    )]
+    #[Route('/api/users', methods: ['GET'])]
     public function __invoke(
         Request $request,
         UserRepository $repo,

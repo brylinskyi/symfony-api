@@ -10,6 +10,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use OpenApi\Attributes as OA;
+use Nelmio\ApiDocBundle\Attribute\Model;
 
 final class CreateUserController
 {
@@ -19,6 +21,27 @@ final class CreateUserController
         private MessageBusInterface $bus,
     ) {}
 
+    #[OA\Post(
+        path: "/api/users",
+        summary: "Create user",
+        tags: ['Users'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                ref: new Model(type: CreateUserDTO::class)
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 202,
+                description: "User accepted for async processing"
+            ),
+            new OA\Response(
+                response: 422,
+                description: "Validation error"
+            )
+        ]
+    )]
     #[Route('/api/users', methods: ['POST'])]
     public function __invoke(Request $request): JsonResponse
     {
