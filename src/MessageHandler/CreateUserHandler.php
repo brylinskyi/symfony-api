@@ -2,7 +2,7 @@
 
 namespace App\MessageHandler;
 
-use App\Entity\User;
+use App\Factory\UserFactory;
 use App\Message\CreateUserMessage;
 use App\Service\GeoIpService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,21 +17,19 @@ final class CreateUserHandler
     public function __construct(
         private EntityManagerInterface $em,
         private GeoIpService $geoIp,
+        private UserFactory $factory,
     ) {}
 
     public function __invoke(CreateUserMessage $message): void
-    {
-        $dto = $message->dto;
+    {     
+        $ip = $message->ip ?? self::DEFAULT_IP;
+        $country = $this->geoIp->getCountryByIp($ip) ?? self::DEFAULT_COUNTRY_CODE;
 
-        $user = new User();
-
-        $user->setFirstName($dto->firstName);
-        $user->setLastName($dto->lastName);
-        $user->setPhoneNumbers($dto->phoneNumbers);
-        $user->setIpAddress($message->ip ?? self::DEFAULT_IP);
-
-        $country = $this->geoIp->getCountryByIp($user->getIpAddress()) ?? self::DEFAULT_COUNTRY_CODE;
-        $user->setCountry($country);
+        $user = $this->factory->create(
+            $$message->dto, 
+            $ip, 
+            $country
+        );
 
         $this->em->persist($user);
         $this->em->flush();
