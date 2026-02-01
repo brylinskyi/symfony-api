@@ -20,6 +20,6 @@ final readonly class CreateUserDTO
             new Assert\NotBlank(),
             new Assert\Regex('/^\+\d{10,15}$/')
         ])]
-        public string $phoneNumbers,
+        public array $phoneNumbers,
     ) {}
 }
