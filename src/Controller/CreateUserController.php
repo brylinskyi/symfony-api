@@ -12,6 +12,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
 use Nelmio\ApiDocBundle\Attribute\Model;
+use Symfony\Component\Serializer\Exception\ExceptionInterface;
 
 final class CreateUserController
 {
@@ -45,11 +46,18 @@ final class CreateUserController
     #[Route('/api/users', methods: ['POST'])]
     public function __invoke(Request $request): JsonResponse
     {
-        $dto = $this->serializer->deserialize(
-            $request->getContent(),
-            CreateUserDTO::class,
-            'json'
-        );
+        try {
+            $dto = $this->serializer->deserialize(
+                $request->getContent(),
+                CreateUserDTO::class,
+                'json'
+            );
+        } catch (ExceptionInterface $e) {
+            return new JsonResponse(
+                ['error' => 'Invalid request body'],
+                422
+            );
+        }        
 
         $errors = $this->validator->validate($dto);
 

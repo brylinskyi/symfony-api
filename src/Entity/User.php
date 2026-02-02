@@ -7,10 +7,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: '`users`', indexes: [
-    new ORM\Index(name: "idx_country", columns: ["country"]),
-    new ORM\Index(name: "idx_created_at", columns: ["created_at"])
-])]
+#[ORM\Index(name: "idx_country", columns: ["country"])]
+#[ORM\Index(name: "idx_created_at", columns: ["created_at"])]
+#[ORM\Table(name: '`users`')]
 class User
 {
     #[ORM\Id]
