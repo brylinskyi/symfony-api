@@ -48,7 +48,7 @@ Includes:
 
 # 🐳 Running the Project
 
-## 1️⃣ Environment Setup
+## 1 Environment Setup
 
 Copy the environment file:
 
@@ -56,19 +56,24 @@ Copy the environment file:
 cp .env.example .env
 ```
 
-## 2️⃣ Start Containers
+## 2 Start Containers
 
 ```bash
 docker compose up -d --build
 ```
 
-## 3️⃣ Run Database Migrations
+## 3 Install PHP dependencies:
+```bash
+docker compose exec php composer install
+```
+
+## 4 Run Database Migrations
 
 ```bash
 docker compose exec php php bin/console doctrine:migrations:migrate
 ```
 
-## 4️⃣ Open Swagger
+## Open Swagger
 
 ```bash
 http://localhost:8080/api/doc
