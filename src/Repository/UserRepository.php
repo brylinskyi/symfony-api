@@ -19,12 +19,24 @@ class UserRepository extends ServiceEntityRepository
 
     public function findAllSorted(
         UserSortField $sortField,
-        string $direction = 'ASC'
+        string $direction = 'ASC',
+        int $limit,
+        int $offset,
     ): array {
         return $this->createQueryBuilder('u')
             ->orderBy('u.' . $sortField->value, $direction)
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
             ->getQuery()
             ->getResult();
+    }
+
+    public function countAll(): int
+    {
+        return $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
 //    /**

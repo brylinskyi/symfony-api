@@ -13,6 +13,9 @@ use OpenApi\Attributes as OA;
 
 final class GetUsersController
 {
+    private const MAX_LIMIT = 100;
+    private const DEFAULT = 20;
+
     #[OA\Get(
         path: "/api/users",
         summary: "List users with sorting",
@@ -29,7 +32,17 @@ final class GetUsersController
                 in: "query",
                 schema: new OA\Schema(type: "string"),
                 example: "DESC"
-            )
+            ),
+            new OA\Parameter(
+                name: "page",
+                in: "query",
+                schema: new OA\Schema(type: "integer", example: 1)
+            ),
+            new OA\Parameter(
+                name: "limit",
+                in: "query",
+                schema: new OA\Schema(type: "integer", example: 20)
+            ),
         ],
         responses: [
             new OA\Response(
@@ -49,9 +62,23 @@ final class GetUsersController
         $sortField = UserSortField::tryFrom($sort) ?? UserSortField::CreatedAt;
         $direction = $direction === 'DESC' ? 'DESC' : 'ASC';
 
+        $limit = min (
+            (int) $request->query->get('limit', self::DEFAULT),
+            self::MAX_LIMIT
+        );
+
+        $page = max(
+            (int) $request->query->get('page', 1),
+            1
+        );
+
+        $offset = ($page - 1) * $limit;
+
         $users = $repo->findAllSorted(
             $sortField,
-            $direction
+            $direction,
+            $limit,
+            $offset
         );
 
         $data = array_map(
@@ -66,6 +93,16 @@ final class GetUsersController
             $users
         );
 
-        return new JsonResponse($data);  
+        $total = $repo->countAll();
+
+        return new JsonResponse([
+            'data' => $data,
+            'meta' => [
+                'page'  => $page,
+                'limit' => $limit,
+                'total' => $total,
+                'pages' => ceil($total / $limit),
+            ],
+        ]);  
     }
 }

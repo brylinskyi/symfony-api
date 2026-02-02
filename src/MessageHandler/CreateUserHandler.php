@@ -11,8 +11,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler]
 final class CreateUserHandler
 {
-    const DEFAULT_IP = '0.0.0.0';
-    const DEFAULT_COUNTRY_CODE = 'XX';
+    private const DEFAULT_IP = '0.0.0.0';
+    private const DEFAULT_COUNTRY_CODE = 'XX';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -26,7 +26,7 @@ final class CreateUserHandler
         $country = $this->geoIp->getCountryByIp($ip) ?? self::DEFAULT_COUNTRY_CODE;
 
         $user = $this->factory->create(
-            $$message->dto, 
+            $message->dto, 
             $ip, 
             $country
         );
